@@ -8,44 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;display=swap">
-  <style>
-    /* Preview defaults. The site's unlayered stylesheet takes precedence. */
-    @layer preview {
-      :root{color-scheme:dark;scroll-padding-top:1rem}
-      *{box-sizing:border-box}
-      body{margin:0;background:#110e10;color:#f1e8df;font:1rem/1.65 system-ui,sans-serif}
-      a{color:#ffb39f;text-underline-offset:.2em}
-      a:focus-visible{outline:2px solid #ffb39f;outline-offset:4px}
-      h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.24;margin:0 0 .65em}
-      h1{font-size:clamp(2.7rem,8vw,5.3rem)}
-      h2{font-size:clamp(1.6rem,4vw,2.4rem)}
-      h3{font-size:1.23rem}
-      .song-page-width,.song-section-inner,.song-hero-content{width:min(100% - 2rem,68rem);margin-inline:auto}
-      .main-nav{display:flex;gap:1rem 1.5rem;flex-wrap:wrap;padding:1rem 0}
-      .song-hero{padding:3.5rem 0 2.5rem;background:linear-gradient(125deg,#2d1316,#110e10)}
-      .song-section{padding:clamp(2rem,6vw,4rem) 0;border-top:1px solid #42292d}
-      .song-section-dark{background:#1a1316}
-      .song-text-column{max-width:48rem}
-      .song-category,.section-label{color:#ffb39f;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.875rem}
-      .song-caption{font:1.25rem/1.5 Georgia,serif}
-      .song-media-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:2rem;align-items:center}
-      .song-cover{margin:0}
-      .song-cover img{width:100%;height:auto;display:block;border:1px solid #654043;border-radius:.35rem}
-      .lyric-stanza p{margin:0 0 1rem}
-      .reference-panel>article+article{margin-top:2rem}
-      #mutual-aid{border-inline-start:3px solid #d95051;padding-inline-start:1rem}
-      blockquote{margin-inline:0;padding-inline-start:1rem;border-inline-start:2px solid #d95051}
-      .sources-panel li{margin-bottom:.7rem}
-      .site-footer{text-align:center;padding:2rem 1rem;border-top:1px solid #42292d}
-      @media(max-width:40rem){.song-media-grid{grid-template-columns:1fr}}
-    }
-  </style>
   <link rel="stylesheet" href="../styles.css">
-  <style>.promise-player{display:block;width:100%;margin-block:1rem}</style>
+  <style>
+    .song-cover { margin: 0; }
+    .song-cover img { display: block; width: 100%; height: auto; }
+    .promise-player { display: block; width: 100%; margin-block: 1rem; }
+    #mutual-aid { border-inline-start: 3px solid var(--red-bright); padding-inline-start: 1rem; }
+  </style>
 </head>
 <body>
   <header class="site-header">
-    <div class="header-inner song-page-width">
+    <div class="header-inner">
       <nav class="main-nav" aria-label="Main navigation">
         <a href="../index.html">Home</a>
         <a href="#listen">Listen</a>
@@ -61,6 +34,11 @@
       <div class="song-hero-atmosphere" aria-hidden="true"></div>
       <div class="song-hero-overlay" aria-hidden="true"></div>
       <div class="song-hero-content">
+        <div class="song-brand">
+          <a href="../index.html">
+            <img class="song-brand-logo" src="../assets/rosie-reapers-original.png" alt="Rosie &amp; The Reapers">
+          </a>
+        </div>
         <div class="song-heading">
           <p class="song-category">Rosie &amp; The Reapers · The Red Brick Road</p>
           <h1 id="song-title">The Promise</h1>
