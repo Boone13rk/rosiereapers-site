@@ -13,6 +13,14 @@
     .song-cover { margin: 0; }
     .song-cover img { display: block; width: 100%; height: auto; }
     .promise-player { display: block; width: 100%; margin-block: 1rem; }
+    .song-heading .promise-subtitle, .listen-panel .promise-subtitle {
+      margin: 0 0 .75rem;
+      color: var(--silver);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: .95rem;
+      letter-spacing: .08em;
+      line-height: 1.5;
+    }
     #mutual-aid { border-inline-start: 3px solid var(--red-bright); padding-inline-start: 1rem; }
   </style>
 </head>
@@ -40,8 +48,9 @@
           </a>
         </div>
         <div class="song-heading">
-          <p class="song-category">Rosie &amp; The Reapers · The Red Brick Road</p>
+          <p class="song-category">Rosie &amp; The Reapers</p>
           <h1 id="song-title">The Promise</h1>
+          <p class="promise-subtitle">The Red Brick Road</p>
           <p class="song-caption">Utopia lies just beyond the horizon.</p>
         </div>
       </div>
@@ -53,9 +62,10 @@
           <img src="../assets/the-promise-cover-art.png" width="1254" height="1254" alt="Rosie, in a red dress, looks down a winding red brick road toward a golden city beyond the mist.">
         </figure>
         <div class="listen-panel">
-          <p class="section-label">The Red Brick Road</p>
-          <h2 id="listen-title">Take that first step</h2>
-          <p>A meal, a place to belong, and a city just beyond the horizon. <em>The Promise</em> is Rosie’s invitation onto the Red Brick Road.</p>
+          <p class="section-label">Listen</p>
+          <h2 id="listen-title">The Promise</h2>
+          <p class="promise-subtitle">The Red Brick Road</p>
+          <p>Take that first step. A meal, a place to belong, and a city just beyond the horizon. <em>The Promise</em> is Rosie’s invitation onto the Red Brick Road.</p>
           <p>Big Band version · 3:57</p>
           <audio class="promise-player" controls preload="none" aria-label="Play The Promise, Big Band version">
             <source src="../assets/the-promise-big-band.mp3" type="audio/mpeg">
