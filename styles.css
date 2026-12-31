@@ -1655,6 +1655,7 @@ a {
   .site-footer .copyright {
     font-size: 1rem;
   }
+}
 /* =========================================================
    UNIVERSAL CAROUSEL BUTTON STANDARD
    ========================================================= */
@@ -1697,4 +1698,19 @@ a {
   }
 
 }
+
+/* Song archives that opt into the shared archive layout. */
+:where(.song-archive) .archive-player { display: block; border: 0; width: 100%; max-width: 760px; margin-inline: auto; }
+@media (max-width: 700px) {
+  :where(.song-archive) .archive-player { height: 760px; }
 }
+:where(.song-archive) .song-section h2 { font-size: 30px; }
+:where(.song-archive) .song-section h3 { font-size: 23px; }
+:where(.song-archive) .song-section p, :where(.song-archive) .song-section li, :where(.song-archive) .song-section blockquote { font-size: 18px; line-height: 1.7; }
+:where(.song-archive) .archive-documents a, :where(.song-archive) .research-index a, :where(.song-archive) .sources-panel .research-return a { font-size: 16px; }
+:where(.song-archive) .research-index { margin-block: 1rem 2rem; }
+:where(.song-archive) .research-index a { color: var(--silver); }
+:where(.song-archive) .archive-documents { overflow-wrap: anywhere; }
+:where(.song-archive) .research-topic + .research-topic { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--steel, #555); }
+:where(.song-archive) .song-section .research-return { margin-top: .75rem; }
+:where(.song-archive) .research-index, :where(.song-archive) .research-topic h3, :where(.song-archive) #sources { scroll-margin-top: 6rem; }

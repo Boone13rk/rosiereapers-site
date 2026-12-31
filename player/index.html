@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosie &amp; The Reapers Player</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/rosie-player-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;display=swap">
+<style>
+/* All player styles are scoped to .rrp so nothing leaks to or from a host page. */
+html, body { margin: 0; background: transparent; }
+.rrp, .rrp * { box-sizing: border-box; }
+.rrp {
+  --black: #050505; --steel-dk: #1a1a1c; --steel: #4a4a4e; --steel-hi: #8d8d92;
+  --silver: #c5c5c5; --red: #d21f26; --red-hot: #ff3b3f; --red-dk: #5c0d11;
+  position: relative; width: calc(100% - 20px); max-width: 760px; margin: 54px auto 12px; padding: 14px;
+  font-family: "Cinzel", Georgia, serif; color: var(--silver);
+  background:
+    radial-gradient(circle at 10px 10px, var(--steel-hi) 0 3px, #222 4px 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 10px) 10px, var(--steel-hi) 0 3px, #222 4px 5px, transparent 6px),
+    radial-gradient(circle at 10px calc(100% - 10px), var(--steel-hi) 0 3px, #222 4px 5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), var(--steel-hi) 0 3px, #222 4px 5px, transparent 6px),
+    linear-gradient(150deg, #5b5b60, var(--steel-dk) 35%, #707076 52%, var(--steel-dk) 70%, #3a3a3e);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #000, 0 0 22px rgba(210,31,38,.35), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+/* crimson light slits in the top and bottom bezels */
+.rrp::before, .rrp::after {
+  content: ""; position: absolute; left: 12%; right: 12%; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--red-hot) 30% 70%, transparent);
+  box-shadow: 0 0 10px 2px rgba(255,59,63,.7); opacity: .75;
+}
+.rrp::before { top: 5px; } .rrp::after { bottom: 5px; }
+.rrp[data-playing="true"]::before, .rrp[data-playing="true"]::after { animation: rrp-glow 2.4s ease-in-out infinite; }
+@keyframes rrp-glow { 50% { opacity: 1; box-shadow: 0 0 16px 4px rgba(255,59,63,.9); } }
+
+.rrp-crest {
+  position: absolute; top: -46px; left: 50%; transform: translateX(-50%); z-index: 2;
+  width: 104px; height: 104px; border-radius: 50%; display: block;
+  filter: drop-shadow(0 0 10px rgba(210,31,38,.75));
+}
+.rrp-crest img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+
+.rrp-screen {
+  display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 26px;
+  padding: 58px 26px 26px; background: radial-gradient(ellipse at 30% 0%, #1b0507, var(--black) 70%);
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px var(--red-dk), inset 0 0 28px rgba(0,0,0,.9);
+}
+.rrp-art { margin: 0; align-self: start; border: 1px solid var(--steel); box-shadow: 0 0 0 3px #000, 0 0 16px rgba(210,31,38,.35); background: #000; aspect-ratio: 1; }
+.rrp-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rrp-body { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 14px; }
+.rrp-title { margin: 0; font-size: clamp(1.5rem, 4.6vw, 2.2rem); line-height: 1.1; font-weight: 700; color: var(--red-hot); text-shadow: 0 2px 0 #000, 0 0 14px rgba(210,31,38,.55); }
+.rrp-artist { margin: 0; font-size: .95rem; letter-spacing: .06em; color: var(--silver); }
+
+.rrp-js { display: none; }
+.rrp.rrp-ready .rrp-js { display: block; }
+.rrp.rrp-ready .rrp-native { display: none; }
+.rrp-native audio { width: 100%; }
+.rrp-note { margin: 0 0 8px; font: 500 .8rem/1.4 system-ui, sans-serif; color: var(--silver); }
+
+.rrp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rrp-btn {
+  appearance: none; display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--silver);
+  border: 1px solid var(--steel-hi); background: linear-gradient(160deg, #3b3b3f, #111);
+  box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 2px 6px #000;
+}
+.rrp-btn:hover { border-color: var(--red-hot); color: #fff; }
+.rrp-btn:focus-visible, .rrp input[type=range]:focus-visible, .rrp-link:focus-visible { outline: 2px solid var(--red-hot); outline-offset: 3px; }
+.rrp-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.rrp-play { width: 60px; height: 60px; color: #fff; border-color: var(--red-hot); background: radial-gradient(circle at 50% 30%, #e0282f, var(--red-dk)); box-shadow: 0 0 14px rgba(255,59,63,.6), 0 2px 6px #000; }
+.rrp-play svg { width: 26px; height: 26px; }
+.rrp-spacer { flex: 1 1 8px; }
+.rrp-vol { display: flex; align-items: center; gap: 8px; }
+.rrp-vol input { width: 84px; }
+.rrp-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: -4px; }
+.rrp-site { color: var(--silver); font-size: .85rem; letter-spacing: .08em; text-decoration: none; border-bottom: 1px solid var(--red); }
+.rrp-site:hover { color: #fff; }
+.rrp-mini-crest { display: none; width: 22px; height: 22px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.rrp[data-mode="compact"] .rrp-mini-crest { display: inline-block; }
+.rrp-mini { appearance: none; cursor: pointer; font: inherit; font-size: .8rem; color: var(--silver); background: rgba(0,0,0,.5); border: 1px solid var(--red-dk); padding: 7px 12px; }
+.rrp-mini:hover { border-color: var(--red-hot); color: #fff; }
+.rrp-embed { grid-column: 1 / -1; display: none; gap: 8px; }
+.rrp-embed.open { display: grid; }
+.rrp-embed textarea { width: 100%; height: 92px; resize: vertical; font: 12px/1.4 ui-monospace, monospace; color: var(--silver); background: #0b0b0b; border: 1px solid var(--steel); padding: 8px; }
+.rrp-embed div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.rrp-seek { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font: 600 .8rem/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--silver); }
+.rrp input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; --p: 0%; }
+.rrp input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; border: 1px solid #000; background: linear-gradient(90deg, var(--red-hot) var(--p), #2a2a2d var(--p)); }
+.rrp input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; border: 1px solid #000; background: linear-gradient(90deg, var(--red-hot) var(--p), #2a2a2d var(--p)); }
+.rrp input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; border: 1px solid #000; background: radial-gradient(circle at 35% 30%, #fff, var(--steel-hi) 55%, #444); box-shadow: 0 0 6px rgba(255,59,63,.8); }
+.rrp input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #000; background: radial-gradient(circle at 35% 30%, #fff, var(--steel-hi) 55%, #444); box-shadow: 0 0 6px rgba(255,59,63,.8); }
+
+.rrp-status { min-height: 1.1em; margin: 0; font: 500 .8rem/1.3 system-ui, sans-serif; color: #e88; }
+.rrp-link { align-self: flex-start; color: var(--silver); font-size: .85rem; letter-spacing: .05em; text-decoration: none; padding: 9px 14px; border: 1px solid var(--red-dk); background: rgba(0,0,0,.5); }
+.rrp-link:hover { border-color: var(--red-hot); color: #fff; background: var(--red-dk); }
+
+@media (max-width: 700px) {
+  .rrp { margin-top: 48px; padding: 10px; }
+  .rrp-crest { width: 84px; height: 84px; top: -38px; }
+  .rrp-screen { grid-template-columns: 1fr; gap: 18px; padding: 50px 16px 18px; }
+  .rrp-art { width: min(62%, 240px); justify-self: center; }
+  .rrp-body { text-align: center; }
+  .rrp-controls { flex-wrap: wrap; justify-content: center; }
+  .rrp-spacer { display: none; }
+  .rrp-vol { width: 100%; justify-content: center; }
+  .rrp-vol input { width: 140px; }
+  .rrp-link { align-self: center; }
+}
+/* compact embed: ?mode=compact */
+.rrp[data-mode="compact"] { margin: 8px auto; padding: 8px; max-width: 640px; }
+.rrp[data-mode="compact"] .rrp-crest, .rrp[data-mode="compact"] .rrp-extra, .rrp[data-mode="compact"] .rrp-embed, .rrp[data-mode="compact"] #rrp-embed-btn { display: none; }
+.rrp[data-mode="compact"] .rrp-screen { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px; text-align: left; }
+.rrp[data-mode="compact"] .rrp-art { width: 76px; justify-self: start; }
+.rrp[data-mode="compact"] .rrp-title { font-size: 1.1rem; }
+.rrp[data-mode="compact"] .rrp-artist { font-size: .75rem; }
+.rrp[data-mode="compact"] .rrp-body { gap: 8px; text-align: left; }
+.rrp[data-mode="compact"] .rrp-controls { margin-top: 6px !important; justify-content: flex-start; }
+.rrp[data-mode="compact"] .rrp-play { width: 44px; height: 44px; }
+.rrp[data-mode="compact"] .rrp-play svg { width: 20px; height: 20px; }
+.rrp[data-mode="compact"] .rrp-link { padding: 6px 10px; font-size: .75rem; align-self: flex-start; }
+.rrp[data-mode="compact"] .rrp-foot { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .rrp::before, .rrp::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<!-- One player, many songs: choose with ?song=the-big-tent. To add a song, add one entry to CATALOG below. -->
+<div class="rrp" id="rrp" data-playing="false">
+  <a class="rrp-crest" id="rrp-crest-link" href="https://rosiereapers.com/" target="_blank" rel="noopener" aria-label="Rosie &amp; The Reapers home">
+    <img id="rrp-crest" src="https://rosiereapers.com/assets/rosie-reapers-original.png" alt="Rosie &amp; The Reapers crest">
+  </a>
+  <div class="rrp-screen">
+    <figure class="rrp-art"><img id="rrp-art" src="https://rosiereapers.com/assets/big-tent-cover-art.png" alt="The Big Tent cover art"></figure>
+    <div class="rrp-body">
+      <div>
+        <h1 class="rrp-title" id="rrp-title">The Big Tent</h1>
+        <p class="rrp-artist" id="rrp-artist">Rosie &amp; The Reapers</p>
+      </div>
+
+      <!-- Native fallback: visible until the custom controls initialise (or if JavaScript is off). -->
+      <div class="rrp-native"><p class="rrp-note">Showing the default track, The Big Tent. Turn on JavaScript to choose another song.</p><audio id="rrp-audio" controls preload="metadata" src="https://rosiereapers.com/assets/the-big-tent.mp3"></audio></div>
+
+      <div class="rrp-js">
+        <div class="rrp-seek">
+          <span id="rrp-cur">0:00</span>
+          <input type="range" id="rrp-bar" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+          <span id="rrp-dur">0:00</span>
+        </div>
+        <div class="rrp-controls" style="margin-top:12px">
+          <button class="rrp-btn rrp-extra" id="rrp-back" type="button" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button>
+          <button class="rrp-btn rrp-play" id="rrp-play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" id="rrp-icon"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="rrp-btn rrp-extra" id="rrp-fwd" type="button" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4.5L12 11V8a5 5 0 1 0 5 5h2a7 7 0 1 1-7-8z"/></svg></button>
+          <span class="rrp-spacer rrp-extra"></span>
+          <div class="rrp-vol rrp-extra">
+            <button class="rrp-btn" id="rrp-mute" type="button" aria-label="Mute" style="width:36px;height:36px"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z"/><path id="rrp-wave" d="M15 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6zM17.5 6a8.5 8.5 0 0 1 0 12l-1.2-1.2a6.8 6.8 0 0 0 0-9.6z"/></svg></button>
+            <input type="range" id="rrp-vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+          </div>
+        </div>
+        <p class="rrp-status" id="rrp-status" role="status"></p>
+      </div>
+
+      <a class="rrp-link" id="rrp-archive" href="https://rosiereapers.com/songs/the-big-tent.html" target="_blank" rel="noopener">Lyrics, sources and research</a>
+    </div>
+    <div class="rrp-foot">
+      <a class="rrp-site" href="https://rosiereapers.com/" target="_blank" rel="noopener"><img class="rrp-mini-crest" id="rrp-mini-crest" src="https://rosiereapers.com/assets/rosie-reapers-original.png" alt="" width="22" height="22">RosieReapers.com</a>
+      <button class="rrp-mini" id="rrp-embed-btn" type="button" hidden aria-expanded="false" aria-controls="rrp-embed">Embed this player</button>
+    </div>
+    <div class="rrp-embed" id="rrp-embed">
+      <textarea id="rrp-code" readonly aria-label="Embed code"></textarea>
+      <div>
+        <button class="rrp-mini" id="rrp-copy-full" type="button">Copy full-size code</button>
+        <button class="rrp-mini" id="rrp-copy-noscript" type="button">Copy full-size, no script</button>
+        <button class="rrp-mini" id="rrp-copy-compact" type="button">Copy compact code</button>
+        <span class="rrp-status" id="rrp-copy-status" role="status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---- Catalog: the only per-song data. Verified against the production assets directory. ----
+  var SITE = 'https://rosiereapers.com/', PLAYER = SITE + 'player/';  // this file is served as /player/index.html
+  var ASSETS = SITE + 'assets/', ARTIST = 'Rosie & The Reapers';
+  var CATALOG = {
+    'a-republic-if-you-can-keep-it': { title: 'A Republic, If You Can Keep It', audio: 'a-republic-if-you-can-keep-it.mp3', art: 'a-republic-if-you-can-keep-it-cover-art.jpg', archive: new URL('../songs/a-republic-if-you-can-keep-it.html', location.href).href },
+    'bullet-or-ballot-box': { title: 'Bullet or Ballot Box', audio: 'bullet-or-ballot-box.mp3', art: 'bullet-or-ballot-box-cover-art.png' },
+    'followers-of-moloch': { title: 'Followers of Moloch', audio: 'followers-of-moloch.mp3', art: 'followers-of-moloch-cover-art.webp' },
+    'rino-hunting': { title: 'R.I.N.O. Hunting', audio: 'rino-hunting.mp3', art: 'rino-hunting-cover-art.png' },
+    'socialism-saturday': { title: 'Socialism Saturday', audio: 'socialism-saturday.mp3', art: 'socialism-saturday.jpg' },
+    'the-big-tent': { title: 'The Big Tent', audio: 'the-big-tent.mp3', art: 'big-tent-cover-art.png' },
+    'the-promise': { title: 'The Promise', note: 'Big Band version', audio: 'the-promise-big-band.mp3', art: 'the-promise-cover-art.png' },
+    'useful-idiots': { title: 'Useful Idiots', audio: 'useful-idiots.mp3', art: 'useful-idiots-cover-art.webp' }
+  };
+  var q = new URLSearchParams(location.search);
+  // The asset override exists for local testing only; it is ignored on any real host.
+  var local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local && q.get('assets')) ASSETS = q.get('assets').replace(/\/?$/, '/');
+  var req = q.get('song');
+  var key = (req && Object.prototype.hasOwnProperty.call(CATALOG, req)) ? req : 'the-big-tent';
+  var s = CATALOG[key];
+  var mode = q.get('mode') === 'compact' ? 'compact' : 'full';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var root = $('rrp'), audio = $('rrp-audio');
+  root.dataset.mode = mode;
+  var crest = ASSETS + 'rosie-reapers-original.png';
+  $('rrp-crest').src = crest; $('rrp-mini-crest').src = crest;
+  var artEl = $('rrp-art');
+  artEl.onerror = function () { artEl.onerror = null; artEl.src = crest; };
+  artEl.src = s.art ? ASSETS + s.art : crest; artEl.alt = s.title + ' cover art';
+  $('rrp-title').textContent = s.title;
+  $('rrp-artist').textContent = ARTIST + (s.note ? ' \u00b7 ' + s.note : '');
+  $('rrp-archive').href = s.archive || SITE + 'songs/' + key + '.html';
+  if (audio.getAttribute('src') !== ASSETS + s.audio) audio.src = ASSETS + s.audio;
+  audio.setAttribute('aria-label', 'Play ' + s.title);
+  document.title = s.title + ' | ' + ARTIST;
+
+  // Aggregate analytics hook. Off by default: no endpoint, no cookies, no IDs, nothing sent.
+  // If an endpoint is ever set, only {song, event} is sent, never IP, user agent or page URL.
+  var ANALYTICS_ENDPOINT = null;
+  function track(ev) { if (ANALYTICS_ENDPOINT && navigator.sendBeacon) { try { navigator.sendBeacon(ANALYTICS_ENDPOINT, JSON.stringify({ song: key, event: ev })); } catch (e) {} } }
+
+  var bar = $('rrp-bar'), vol = $('rrp-vol'), seeking = false;
+  function fmt(t) { if (!isFinite(t)) return '0:00'; var m = Math.floor(t / 60), x = Math.floor(t % 60); return m + ':' + (x < 10 ? '0' : '') + x; }
+  function fill(el) { var p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+  function status(msg) { $('rrp-status').textContent = msg || ''; }
+  function sync() {
+    if (!seeking && audio.duration) { bar.value = audio.currentTime / audio.duration * 100; fill(bar); }
+    $('rrp-cur').textContent = fmt(audio.currentTime);
+  }
+
+  $('rrp-play').onclick = function () {
+    if (audio.paused) { audio.play().catch(function () { status('Could not start playback. Try again.'); }); } else { audio.pause(); }
+  };
+  $('rrp-back').onclick = function () { audio.currentTime = Math.max(0, audio.currentTime - 15); };
+  $('rrp-fwd').onclick = function () { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 15); };
+  bar.addEventListener('input', function () { seeking = true; fill(bar); if (audio.duration) $('rrp-cur').textContent = fmt(bar.value / 100 * audio.duration); });
+  bar.addEventListener('change', function () { if (audio.duration) audio.currentTime = bar.value / 100 * audio.duration; seeking = false; });
+  vol.addEventListener('input', function () { audio.volume = +vol.value; audio.muted = false; fill(vol); });
+  $('rrp-mute').onclick = function () { audio.muted = !audio.muted; };
+
+  audio.addEventListener('timeupdate', sync);
+  audio.addEventListener('loadedmetadata', function () { $('rrp-dur').textContent = fmt(audio.duration); status(''); });
+  audio.addEventListener('play', function () { root.dataset.playing = 'true'; track('play'); $('rrp-icon').innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'; $('rrp-play').setAttribute('aria-label', 'Pause'); });
+  ['pause', 'ended'].forEach(function (e) { audio.addEventListener(e, function () { root.dataset.playing = 'false'; $('rrp-icon').innerHTML = '<path d="M8 5v14l11-7z"/>'; $('rrp-play').setAttribute('aria-label', 'Play'); }); });
+  audio.addEventListener('ended', function () { track('complete'); });
+  audio.addEventListener('waiting', function () { status('Loading…'); });
+  audio.addEventListener('playing', function () { status(''); });
+  audio.addEventListener('volumechange', function () {
+    $('rrp-wave').style.display = (audio.muted || audio.volume === 0) ? 'none' : '';
+    $('rrp-mute').setAttribute('aria-label', audio.muted ? 'Unmute' : 'Mute');
+  });
+  audio.addEventListener('error', function () { status('Audio not found. Check the file name in the player catalog.'); });
+
+  try {
+    if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: ARTIST, artwork: [{ src: s.art ? ASSETS + s.art : crest }] });
+    }
+  } catch (e) { /* optional feature; never block the player */ }
+
+  // Embed codes
+  function code(m) {
+    var u = PLAYER + '?song=' + key + (m === 'compact' ? '&mode=compact' : ''), t = s.title + ' - ' + ARTIST;
+    var tag = function (st, cls) { return '<iframe ' + (cls ? 'class="' + cls + '" ' : '') + 'src="' + u + '" title="' + t + '" width="100%" height="' + (m === 'compact' ? 320 : 500) + '" style="' + st + '" loading="lazy" allow="autoplay"></iframe>'; };
+    if (m === 'compact') return tag('border:0;max-width:640px');            // fixed height includes room for wrapped mobile titles; no script needed
+    if (m === 'noscript') return tag('border:0;max-width:760px;', 'rrp-embed-' + key) + '\n<style>@media(max-width:700px){iframe.rrp-embed-' + key + '{height:760px!important}}</style>';
+    return tag('border:0;max-width:760px') + '\n<script>addEventListener("message",function(e){var d=e.data;if(e.origin!=="' + SITE.slice(0, -1) + '"||!d||d.rrp!==1||typeof d.height!=="number"||!isFinite(d.height)||d.height<120||d.height>1400)return;var f=document.getElementsByTagName("iframe");for(var i=0;i<f.length;i++){if(f[i].contentWindow===e.source)f[i].style.height=Math.round(d.height)+"px"}})<\/script>';
+  }
+  function copy(m) {
+    var t = code(m), box = $('rrp-code'), st = $('rrp-copy-status');
+    box.value = t; box.select();
+    var done = function () { st.textContent = 'Copied.'; };
+    var fail = function () { st.textContent = 'Press Ctrl+C (or hold and copy) to copy the code above.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, function () { try { document.execCommand('copy') ? done() : fail(); } catch (e) { fail(); } }); }
+    else { try { document.execCommand('copy') ? done() : fail(); } catch (e) { fail(); } }
+  }
+  $('rrp-embed-btn').hidden = false;   // shown only when JavaScript is running
+  $('rrp-embed-btn').onclick = function () {
+    var p = $('rrp-embed'), open = p.classList.toggle('open');
+    this.setAttribute('aria-expanded', open); if (open) { $('rrp-code').value = code('full'); $('rrp-copy-status').textContent = ''; }
+  };
+  $('rrp-copy-full').onclick = function () { copy('full'); };
+  $('rrp-copy-noscript').onclick = function () { copy('noscript'); };
+  $('rrp-copy-compact').onclick = function () { copy('compact'); };
+
+  // Tell a host page the player's real height (content plus margins, not the viewport), so the iframe can grow and shrink.
+  var lastH = 0;
+  function postHeight() {
+    var cs = getComputedStyle(root), h = Math.ceil(root.offsetTop + root.offsetHeight + (parseFloat(cs.marginBottom) || 0));
+    if (h !== lastH) { lastH = h; parent.postMessage({ rrp: 1, height: h }, '*'); }
+  }
+  if (window.parent !== window) {
+    if (window.ResizeObserver) new ResizeObserver(postHeight).observe(root);
+    addEventListener('resize', postHeight); addEventListener('load', postHeight); postHeight();
+  }
+  // Several players on one page: starting one pauses the others (same-origin iframes only).
+  try {
+    var bc = new BroadcastChannel('rrp-playback'), me = Math.random().toString(36).slice(2);
+    bc.onmessage = function (e) { if (e.data && e.data.from !== me && !audio.paused) audio.pause(); };
+    audio.addEventListener('play', function () { bc.postMessage({ from: me }); });
+  } catch (e) { /* optional */ }
+
+  // Hand over from the native controls to the custom ones.
+  if (audio.readyState >= 1) $('rrp-dur').textContent = fmt(audio.duration);   // metadata may have loaded before this script ran
+  audio.controls = false;
+  root.classList.add('rrp-ready');
+  fill(bar); fill(vol);
+})();
+</script>
+</body>
+</html>
